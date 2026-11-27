@@ -1,6 +1,7 @@
 package org.ishika.service;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.UUID;
 import org.ishika.model.FileMetaData;
 import org.ishika.request.FileRequest;
@@ -17,4 +18,8 @@ public interface FileService {
   void hardDeleteFile(String fileId, UUID userId);
   void restoreFile(String fileId, UUID userId);
   void renameFile(String fileId, String newFileName, UUID userId);
+  FileMetaData starFile(String fileId, UUID userId);
+  FileMetaData unstarFile(String fileId, UUID userId);
+  List<FileMetaData> getStarredFiles(UUID userId);
+  List<FileMetaData> getTrash(UUID userId);
 }

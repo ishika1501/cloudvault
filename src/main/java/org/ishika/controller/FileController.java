@@ -14,6 +14,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import java.io.IOException;
 import java.util.UUID;
+import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.ishika.security.CurrentUserService;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.http.MediaType;
@@ -61,6 +65,30 @@ public class FileController {
     String downloadUrl = fileService.generateDownloadUrl(fileId, userId);
     recentActivityService.recordFileOpen(fileId, userId);
     return ResponseEntity.ok(downloadUrl);
+  }
+
+  @GetMapping("/starred")
+  public ResponseEntity<List<FileMetaData>> getStarredFiles() {
+    UUID userId = currentUserService.getCurrentUserId();
+    return ResponseEntity.ok(fileService.getStarredFiles(userId));
+  }
+
+  @PutMapping("/{fileId}/star")
+  public ResponseEntity<FileMetaData> starFile(@PathVariable String fileId) {
+    UUID userId = currentUserService.getCurrentUserId();
+    return ResponseEntity.ok(fileService.starFile(fileId, userId));
+  }
+
+  @DeleteMapping("/{fileId}/star")
+  public ResponseEntity<FileMetaData> unstarFile(@PathVariable String fileId) {
+    UUID userId = currentUserService.getCurrentUserId();
+    return ResponseEntity.ok(fileService.unstarFile(fileId, userId));
+  }
+
+  @GetMapping("/trash")
+  public ResponseEntity<List<FileMetaData>> getAllTrashes() {
+    UUID userId = currentUserService.getCurrentUserId();
+    return ResponseEntity.ok(fileService.getTrash(userId));
   }
 
   @DeleteMapping("/{fileId}")

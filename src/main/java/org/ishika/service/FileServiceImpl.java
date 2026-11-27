@@ -16,6 +16,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import java.util.List;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest;
@@ -220,6 +224,46 @@ public class FileServiceImpl implements FileService {
     metadata.setUpdatedAt(Timestamp.from(Instant.now()));
 
     fileRepository.save(metadata);
+  }
+
+  @Override
+  @Transactional
+  public FileMetaData starFile(String fileId, UUID userId) {
+
+    FileMetaData file = fileRepository.findById(fileId).filter(f -> f.getOwnerId().equals(userId))
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "File not found"));
+
+    if (file.getStatus() == FileStatus.DELETED) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "File not found");
+    }
+
+    file.setStarred(true);
+
+    return fileRepository.save(file);
+  }
+
+  @Override
+  @Transactional
+  public FileMetaData unstarFile(String fileId, UUID userId) {
+
+    FileMetaData file = fileRepository.findById(fileId).filter(f -> f.getOwnerId().equals(userId))
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "File not found"));
+
+    file.setStarred(false);
+
+    return fileRepository.save(file);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<FileMetaData> getStarredFiles(UUID userId) {
+
+    return fileRepository.findByOwnerIdAndIsStarredTrueAndStatusNotOrderByUpdatedAtDesc(userId, FileStatus.DELETED);
+  }
+
+  @Override
+  public List<FileMetaData> getTrash(final UUID userId) {
+    return fileRepository.findAllDeletedFiles(userId);
   }
 
   private FileMetaData prepareFileMetaData(FileRequest request) {

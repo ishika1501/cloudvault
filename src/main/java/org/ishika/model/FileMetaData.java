@@ -20,6 +20,9 @@ public class FileMetaData {
   @Column(name = "id", nullable = false, updatable = false)
   private String fileId;
 
+  @Column(name = "is_starred", nullable = false)
+  private boolean isStarred = false;
+
   @Column(name = "file_name", nullable = false)
   private String fileName;
 
