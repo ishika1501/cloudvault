@@ -1,9 +1,12 @@
+
 target/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 .kotlin
-
+.env
+.env.*
+!.env.example
 ### IntelliJ IDEA ###
 .idea/modules.xml
 .idea/jarRepositories.xml
@@ -37,3 +40,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+.env
+.env.*
+!.env.example

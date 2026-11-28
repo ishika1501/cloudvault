@@ -1,6 +1,7 @@
 package org.ishika.controller;
 
 
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.ishika.model.Folder;
@@ -62,6 +63,21 @@ public class FolderController {
   public ResponseEntity<Void> deleteFolder(@PathVariable String id) {
     UUID userId = currentUserService.getCurrentUserId();
     folderService.deleteFolder(id, userId);
+    return ResponseEntity.noContent().build();
+  }
+
+  @GetMapping("/trash")
+  public ResponseEntity<List<Folder>> getDeletedFolders() {
+    UUID userId = currentUserService.getCurrentUserId();
+    return ResponseEntity.ok(
+        folderService.getDeletedFolders(userId)
+    );
+  }
+
+  @PutMapping("/{id}/restore")
+  public ResponseEntity<Void> restoreFolder(@PathVariable String id) {
+    UUID userId = currentUserService.getCurrentUserId();
+    folderService.restoreFolder(id, userId);
     return ResponseEntity.noContent().build();
   }
 }

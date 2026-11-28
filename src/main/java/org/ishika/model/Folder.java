@@ -1,8 +1,7 @@
+
 package org.ishika.model;
 
-
 import jakarta.persistence.*;
-
 import java.sql.Timestamp;
 import java.util.UUID;
 import lombok.Data;
@@ -10,7 +9,6 @@ import lombok.Data;
 @Entity
 @Table(name = "folder")
 @Data
-
 public class Folder {
 
   @Id
@@ -31,4 +29,7 @@ public class Folder {
 
   @Column(name = "modified_at")
   private Timestamp modifiedAt;
+
+  @Column(name = "deleted_at")
+  private Timestamp deletedAt;
 }
