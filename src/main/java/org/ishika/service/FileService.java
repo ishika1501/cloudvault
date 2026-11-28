@@ -22,4 +22,6 @@ public interface FileService {
   FileMetaData unstarFile(String fileId, UUID userId);
   List<FileMetaData> getStarredFiles(UUID userId);
   List<FileMetaData> getTrash(UUID userId);
+  FileMetaData getFileByIdAndOwner(String fileId, UUID userId);
+  void markUploadCompleted(String fileId, UUID userId);
 }

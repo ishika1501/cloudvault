@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.UUID;
 import lombok.Data;
 
 @Entity
@@ -20,6 +21,9 @@ public class FileUploadSession {
   @Id
   @Column(name = "id", nullable = false, updatable = false)
   private String id;
+
+  @Column(name = "owner_id", nullable = false)
+  private UUID ownerId;
 
   @Column(name = "file_id")
   private String fileId;

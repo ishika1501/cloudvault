@@ -52,7 +52,8 @@ public class FileController {
   }
 
   @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-  public ResponseEntity<FileMetaData> uploadFile(@RequestParam("file") MultipartFile file,
+  public ResponseEntity<FileMetaData> uploadFile(
+      @RequestParam("file") MultipartFile file,
       @RequestParam("folderId") String folderId) throws IOException {
     UUID userId = currentUserService.getCurrentUserId();
     FileMetaData metadata = fileService.uploadFile(file, folderId, userId);
