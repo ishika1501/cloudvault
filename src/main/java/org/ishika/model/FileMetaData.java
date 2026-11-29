@@ -1,5 +1,6 @@
 package org.ishika.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -20,6 +21,7 @@ public class FileMetaData {
   @Column(name = "id", nullable = false, updatable = false)
   private String fileId;
 
+  @JsonProperty("starred")
   @Column(name = "is_starred", nullable = false)
   private boolean isStarred = false;
 

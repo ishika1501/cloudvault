@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
+import org.ishika.service.StorageService;
 import org.ishika.enums.FileStatus;
 import org.ishika.model.FileMetaData;
 import org.ishika.model.Folder;
@@ -21,6 +21,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import java.util.Objects;
 
 @Service
 public class FolderServiceImpl implements FolderService {
@@ -28,12 +29,15 @@ public class FolderServiceImpl implements FolderService {
   private final UserService userService;
   private final FolderRepository folderRepository;
   private final FileRepository fileRepository;
+  private final StorageService storageService;
 
   public FolderServiceImpl(@Lazy UserService userService, FolderRepository folderRepository,
-      FileRepository fileRepository) {
+      FileRepository fileRepository, StorageService storageService) {
+
     this.userService = userService;
     this.folderRepository = folderRepository;
     this.fileRepository = fileRepository;
+    this.storageService = storageService;
   }
 
   @Override
@@ -151,6 +155,43 @@ public class FolderServiceImpl implements FolderService {
 
   @Override
   @Transactional
+  public void permanentlyDeleteFolder(String folderId, UUID userId) {
+
+    Folder rootFolder = folderRepository.findById(folderId).filter(folder -> folder.getUserId().equals(userId))
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Folder not found"));
+
+    if (rootFolder.getDeletedAt() == null) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Folder is not in Trash");
+    }
+
+    if (rootFolder.getParentId() == null) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot permanently delete the root folder");
+    }
+
+    List<Folder> deletedFolders = folderRepository.findByUserIdAndDeletedAtIsNotNullOrderByDeletedAtDesc(userId);
+    List<Folder> foldersToDelete = new ArrayList<>();
+    collectAllFolders(rootFolder, userId, deletedFolders, foldersToDelete);
+    List<FileMetaData> filesToDelete = new ArrayList<>();
+    for (Folder folder : foldersToDelete) {
+      List<FileMetaData> folderFiles = fileRepository.findByFolderId(folder.getFolderId());
+
+      for (FileMetaData file : folderFiles) {
+        if (userId.equals(file.getOwnerId())) {
+          filesToDelete.add(file);
+        }
+      }
+    }
+    for (FileMetaData file : filesToDelete) {
+      if (file.getStorageKey() != null && !file.getStorageKey().isBlank()) {
+        storageService.deleteFile(file.getStorageKey());
+      }
+    }
+    fileRepository.deleteAll(filesToDelete);
+    folderRepository.deleteAll(foldersToDelete);
+  }
+
+  @Override
+  @Transactional
   public void restoreFolder(String folderId, UUID userId) {
     Folder rootFolder = folderRepository.findById(folderId).filter(folder -> folder.getUserId().equals(userId))
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Folder not found"));
@@ -236,5 +277,21 @@ public class FolderServiceImpl implements FolderService {
       return;
     }
     getFolderForUserOrThrow(parentId, userId);
+  }
+
+  private void collectAllFolders(Folder folder, UUID userId, List<Folder> deletedFolders, List<Folder> result) {
+    result.add(folder);
+    List<Folder> children = new ArrayList<>();
+    children.addAll(folderRepository.findByParentIdAndUserIdAndDeletedAtIsNull(folder.getFolderId(), userId));
+
+    for (Folder deletedFolder : deletedFolders) {
+      if (Objects.equals(deletedFolder.getParentId(), folder.getFolderId())) {
+        children.add(deletedFolder);
+      }
+    }
+
+    for (Folder child : children) {
+      collectAllFolders(child, userId, deletedFolders, result);
+    }
   }
 }

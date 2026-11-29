@@ -46,6 +46,15 @@ public class FolderController {
     return ResponseEntity.ok(contents);
   }
 
+
+  @DeleteMapping("/{id}/permanent")
+  public ResponseEntity<Void> permanentlyDeleteFolder(@PathVariable String id) {
+    UUID userId = currentUserService.getCurrentUserId();
+    folderService.permanentlyDeleteFolder(id, userId);
+    return ResponseEntity.noContent().build();
+  }
+
+
   @GetMapping("/root")
   public ResponseEntity<Folder> getRootFolder() {
     UUID userId = currentUserService.getCurrentUserId();
@@ -69,9 +78,7 @@ public class FolderController {
   @GetMapping("/trash")
   public ResponseEntity<List<Folder>> getDeletedFolders() {
     UUID userId = currentUserService.getCurrentUserId();
-    return ResponseEntity.ok(
-        folderService.getDeletedFolders(userId)
-    );
+    return ResponseEntity.ok(folderService.getDeletedFolders(userId));
   }
 
   @PutMapping("/{id}/restore")
