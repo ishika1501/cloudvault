@@ -43,10 +43,25 @@ public interface FileRepository extends JpaRepository<FileMetaData, String> {
           SELECT f.contentType, SUM(f.size), COUNT(f)
           FROM FileMetaData f
           WHERE f.ownerId = :userId
-            AND f.status = :status
+            AND f.status <> :status
           GROUP BY f.contentType
           ORDER BY SUM(f.size) DESC
       """)
   List<Object[]> getStorageBreakdown(@Param("userId") UUID userId, @Param("status") FileStatus status);
 
+  @Query("""
+          SELECT COALESCE(SUM(f.size), 0)
+          FROM FileMetaData f
+          WHERE f.ownerId = :userId
+            AND f.status <> :deletedStatus
+      """)
+  Long calculateTotalStorageUsed(@Param("userId") UUID userId, @Param("deletedStatus") FileStatus deletedStatus);
+
+  @Query("""
+          SELECT COUNT(f)
+          FROM FileMetaData f
+          WHERE f.ownerId = :userId
+            AND f.status <> :deletedStatus
+      """)
+  long countAllNonDeletedFiles(@Param("userId") UUID userId, @Param("deletedStatus") FileStatus deletedStatus);
 }

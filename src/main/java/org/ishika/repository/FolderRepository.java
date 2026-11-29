@@ -13,4 +13,5 @@ public interface FolderRepository extends JpaRepository<Folder, String> {
   Optional<Folder> findByUserIdAndFolderNameAndParentIdIsNullAndDeletedAtIsNull(UUID userId, String folderName);
   List<Folder> findByUserIdAndDeletedAtIsNotNullOrderByDeletedAtDesc(UUID userId);
   List<Folder> findByUserIdAndFolderNameContainingIgnoreCaseAndDeletedAtIsNull(UUID userId, String folderName);
+  long countByUserIdAndDeletedAtIsNull(UUID userId);
 }

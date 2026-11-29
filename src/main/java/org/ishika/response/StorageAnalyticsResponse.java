@@ -1,6 +1,5 @@
 package org.ishika.response;
 
-
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,5 +9,6 @@ import lombok.Data;
 public class StorageAnalyticsResponse {
   private long totalUsedBytes;
   private long totalFiles;
+  private long totalFolders;
   private List<StorageCategoryResponse> breakdown;
 }
