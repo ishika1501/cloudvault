@@ -9,16 +9,8 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface FolderRepository extends JpaRepository<Folder, String> {
-
-  // Active folders inside a parent folder
-  List<Folder> findByParentIdAndUserIdAndDeletedAtIsNull(
-      String parentId, UUID userId);
-
-  // Active root folder
-  Optional<Folder> findByUserIdAndFolderNameAndParentIdIsNullAndDeletedAtIsNull(
-      UUID userId, String folderName);
-
-  // Find deleted folders belonging to a user
-  List<Folder> findByUserIdAndDeletedAtIsNotNullOrderByDeletedAtDesc(
-      UUID userId);
+  List<Folder> findByParentIdAndUserIdAndDeletedAtIsNull(String parentId, UUID userId);
+  Optional<Folder> findByUserIdAndFolderNameAndParentIdIsNullAndDeletedAtIsNull(UUID userId, String folderName);
+  List<Folder> findByUserIdAndDeletedAtIsNotNullOrderByDeletedAtDesc(UUID userId);
+  List<Folder> findByUserIdAndFolderNameContainingIgnoreCaseAndDeletedAtIsNull(UUID userId, String folderName);
 }

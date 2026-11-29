@@ -24,10 +24,29 @@ public interface FileRepository extends JpaRepository<FileMetaData, String> {
 
   List<FileMetaData> findByFolderIdInAndOwnerIdAndStatusNot(List<String> folderIds, UUID ownerId, FileStatus status);
 
-  List<FileMetaData> findByFolderIdInAndOwnerIdAndStatusAndDeletedAt(
-      List<String> folderIds,
-      UUID ownerId,
-      FileStatus status,
-      Timestamp deletedAt
-  );
+  List<FileMetaData> findByFolderIdInAndOwnerIdAndStatusAndDeletedAt(List<String> folderIds, UUID ownerId,
+      FileStatus status, Timestamp deletedAt);
+
+  List<FileMetaData> findByOwnerIdAndFileNameContainingIgnoreCaseAndStatusNotOrderByUpdatedAtDesc(UUID ownerId,
+      String fileName, FileStatus status);
+
+
+  @Query("""
+          SELECT COALESCE(SUM(f.size), 0)
+          FROM FileMetaData f
+          WHERE f.ownerId = :userId
+            AND f.status = :status
+      """)
+  Long calculateStorageUsed(@Param("userId") UUID userId, @Param("status") FileStatus status);
+
+  @Query("""
+          SELECT f.contentType, SUM(f.size), COUNT(f)
+          FROM FileMetaData f
+          WHERE f.ownerId = :userId
+            AND f.status = :status
+          GROUP BY f.contentType
+          ORDER BY SUM(f.size) DESC
+      """)
+  List<Object[]> getStorageBreakdown(@Param("userId") UUID userId, @Param("status") FileStatus status);
+
 }
